@@ -1,0 +1,419 @@
+{
+  "adventures": [
+    {
+      "id": "1",
+      "title": "The Suspicious Email",
+      "difficulty": "Easy",
+      "description": "You're an IT admin receiving an urgent-looking email that claims to be from your CEO.",
+      "scenario": "It's 9 AM on Monday. Your inbox is full of routine updates, then a red flag: an email with the subject 'Urgent: Update billing details immediately' appears from 'ceo@company.com'. The message is short, commanding, and includes a link. Small inconsistencies catch your eye: odd phrasing, a different signature, and the link's domain isn't exactly your company's. You have to decide quickly while the rest of the team is waiting for an important rollout.",
+      "nodes": {
+        "start": {
+          "text": "The email asks you to verify company billing details by following the link. What's your first step?",
+          "choices": [
+            { "text": "Open the link to verify quickly (it might be legit)", "nextNode": "click_link", "points": 0 },
+            { "text": "Hover over the link and inspect the domain before doing anything", "nextNode": "hover_link", "points": 25 },
+            { "text": "Call the CEO on a known number and confirm the request", "nextNode": "call_ceo", "points": 100 }
+          ]
+        },
+        "hover_link": {
+          "text": "You hover and notice the domain is suspiciously similar but not exact (extra characters). You also check the sender headers and notice the 'from' header is spoofed.",
+          "choices": [
+            { "text": "Report it to IT security and quarantine the email", "nextNode": "report_security", "points": 75 },
+            { "text": "Ignore it since the CEO probably knows what they're doing", "nextNode": "ignore_then_compromise", "points": 0 }
+          ]
+        },
+        "call_ceo": {
+          "text": "You call the CEO's known number. She says she never sent the email and is alarmed—someone is impersonating her.",
+          "outcome": "SUCCESS",
+          "lesson": "You verified via an independent trusted channel. This prevented credential theft and allowed security to block the phishing domain quickly.",
+          "relatedArticle": "Understanding Phishing and Social Engineering",
+          "finalScore": 100
+        },
+        "report_security": {
+          "text": "IT analyzes the message and confirms it's a targeted spear-phishing attempt that uses lookalike domain registration. They push a company-wide alert and block the domain.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Reporting the suspicious email allowed containment. Extra credit: verifying with the sender by phone or other known channels is even better.",
+          "relatedArticle": "Understanding Phishing and Social Engineering",
+          "finalScore": 90
+        },
+        "ignore_then_compromise": {
+          "text": "You ignore the warning signs and later click. A credential harvesting form captures your password and it's used in lateral attacks.",
+          "outcome": "FAILURE",
+          "lesson": "Spear-phishing relies on urgency and trust. Always verify unexpected requests through a separate channel and inspect domains carefully.",
+          "relatedArticle": "Understanding Phishing and Social Engineering",
+          "finalScore": 0
+        },
+        "click_link": {
+          "text": "The page looks convincing. It asks for credentials. Your password manager does not suggest a saved login for this domain.",
+          "choices": [
+            { "text": "Enter credentials—maybe it's a new portal", "nextNode": "compromised_after_entry", "points": 0 },
+            { "text": "Stop and investigate headers and the link more closely", "nextNode": "hover_link", "points": 10 }
+          ]
+        },
+        "compromised_after_entry": {
+          "text": "Your credentials are captured and reused in internal systems. The incident triggers an internal investigation.",
+          "outcome": "FAILURE",
+          "lesson": "Never enter credentials on unverified domains. When in doubt, contact the sender by another channel and report suspicious pages to security.",
+          "relatedArticle": "Understanding Phishing and Social Engineering",
+          "finalScore": 0
+        }
+      }
+    },
+    {
+      "id": "2",
+      "title": "The Breached Password",
+      "difficulty": "Medium",
+      "description": "You learn an old account's password (still in use) appears in a public breach feed.",
+      "scenario": "A breach alert from your password manager shows credentials for an account you created years ago. You realize you reused that password across a handful of services, including one tied to work tools. You have limited time before a meeting and must prevent escalation while minimizing disruption to the team.",
+      "nodes": {
+        "start": {
+          "text": "You see the exposed credentials. What's your first move?",
+          "choices": [
+            { "text": "Ignore—it was an old account and likely irrelevant", "nextNode": "ignore_breach", "points": 0 },
+            { "text": "Quickly change the password on the breached site and any account using the same password", "nextNode": "change_all", "points": 50 },
+            { "text": "Change the password and enable 2FA on critical accounts, then notify your manager and security", "nextNode": "comprehensive_response", "points": 100 }
+          ]
+        },
+        "ignore_breach": {
+          "text": "Two weeks later, attackers reuse the exposed credentials in credential stuffing and gain access to your corporate email.",
+          "outcome": "FAILURE",
+          "lesson": "Old passwords become valuable in aggregate attacks. Immediate action reduces risk significantly.",
+          "relatedArticle": "Password Security and Data Breach Response",
+          "finalScore": 0
+        },
+        "change_all": {
+          "text": "You changed reused passwords on the most obvious accounts. Some accounts still had secondary authentication disabled.",
+          "choices": [
+            { "text": "Enable 2FA on those critical accounts now", "nextNode": "enabled_2fa_after", "points": 50 },
+            { "text": "Consider it later—you need to join your meeting", "nextNode": "partial_fix_later", "points": 25 }
+          ]
+        },
+        "enabled_2fa_after": {
+          "text": "You enabled 2FA and notified security. They confirm there were no successful logins using these credentials.",
+          "outcome": "SUCCESS",
+          "lesson": "Combining password changes with 2FA and notification gives defense-in-depth and allows monitoring of potential abuse.",
+          "relatedArticle": "Password Security and Two-Factor Authentication",
+          "finalScore": 100
+        },
+        "partial_fix_later": {
+          "text": "You postponed enabling 2FA. Within a week, an attacker used the exposed credentials to spoof a vendor invoice.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Quick mitigation helps, but adding 2FA and notifying peers is what converts mitigation into resilience.",
+          "relatedArticle": "Password Security and Two-Factor Authentication",
+          "finalScore": 50
+        },
+        "comprehensive_response": {
+          "text": "You changed passwords, enabled 2FA across critical accounts, and opened a quick incident ticket with security. They praised your proactive containment.",
+          "outcome": "SUCCESS",
+          "lesson": "Comprehensive measures neutralize immediate risk and help teams respond faster. Good communication matters as much as technical steps.",
+          "relatedArticle": "Password Security and Two-Factor Authentication",
+          "finalScore": 100
+        }
+      }
+    },
+    {
+      "id": "3",
+      "title": "The USB Drop",
+      "difficulty": "Easy",
+      "description": "An unlabelled USB drive with a tempting note is found in your office parking lot.",
+      "scenario": "You find a USB stick with a Post-it 'Company Financial Records' near your car. Curiosity battles caution. In the past, your company ran awareness drills using similar items—this could be a test, but it could also be malware. The stakes: plugging into your personal or work laptop could expose credentials or launch a network worm.",
+      "nodes": {
+        "start": {
+          "text": "You pick up the USB. What do you do?",
+          "choices": [
+            { "text": "Plug it into your personal laptop to see what's inside", "nextNode": "plug_in_personal", "points": 0 },
+            { "text": "Bring it to IT security to analyze safely", "nextNode": "report_to_it", "points": 100 },
+            { "text": "Leave it where it is and report it to building security", "nextNode": "leave_and_report", "points": 75 }
+          ]
+        },
+        "plug_in_personal": {
+          "text": "Your personal laptop immediately executes an autorun payload. Malware spreads to your machine and uses saved credentials to access company services.",
+          "outcome": "FAILURE",
+          "lesson": "Unknown removable media often contains malware. Never connect unknown devices to any machine, especially one with access to work resources.",
+          "relatedArticle": "Physical Security and USB-Based Threats",
+          "finalScore": 0
+        },
+        "report_to_it": {
+          "text": "IT confirms this was a planned social engineering test; they also use it to improve awareness training. They thank you and show how they safely analyze devices in a sandbox.",
+          "outcome": "SUCCESS",
+          "lesson": "Reporting unknown devices preserves evidence and prevents infection. When in doubt, hand it to security experts.",
+          "relatedArticle": "Physical Security and USB-Based Threats",
+          "finalScore": 100
+        },
+        "leave_and_report": {
+          "text": "You leave the device untouched and report to building security, who collect it and later confirm it was a benign test.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Not handling unknown devices is a safe choice. Direct handoff to security teams avoids accidental exposure and preserves chain-of-custody.",
+          "relatedArticle": "Physical Security and USB-Based Threats",
+          "finalScore": 75
+        }
+      }
+    },
+    {
+      "id": "4",
+      "title": "The Public WiFi Dilemma",
+      "difficulty": "Medium",
+      "description": "You need to submit highly sensitive client documents but only have access to public WiFi or a slow mobile connection.",
+      "scenario": "At a bustling coffee shop, your laptop chimes: the client portal requires an urgent document upload to complete a deal. Free 'CafeWiFi' is available, and your phone's mobile data is slow. You also remember that the office's VPN has intermittent issues today. Balancing speed and security will matter to both the client and the company reputation.",
+      "nodes": {
+        "start": {
+          "text": "How will you transmit the documents?",
+          "choices": [
+            { "text": "Use the coffee shop WiFi and upload the files now", "nextNode": "use_public_wifi", "points": 0 },
+            { "text": "Use your phone hotspot and, if possible, a VPN", "nextNode": "use_hotspot", "points": 100 },
+            { "text": "Delay and go to a secure network at home or office", "nextNode": "go_home", "points": 50 }
+          ]
+        },
+        "use_public_wifi": {
+          "text": "An attacker on the same network uses an ARP spoof to intercept traffic. Your documents and login tokens are captured.",
+          "outcome": "FAILURE",
+          "lesson": "Public WiFi is untrusted. Unless you're using a verified corporate VPN and endpoint protections, avoid sending sensitive data.",
+          "relatedArticle": "Public WiFi Security and Secure Remote Work",
+          "finalScore": 0
+        },
+        "use_hotspot": {
+          "text": "You enable your phone hotspot and use a VPN. The upload completes securely, albeit slowly. The client confirms receipt and thanks you for the quick turnaround.",
+          "outcome": "SUCCESS",
+          "lesson": "A personal hotspot under your control plus encryption is safer than public WiFi. When speed is needed, prioritize secure channels over convenience.",
+          "relatedArticle": "Public WiFi Security and Secure Remote Work",
+          "finalScore": 100
+        },
+        "go_home": {
+          "text": "You prioritize security and wait to upload from a trusted network. The deadline slips slightly, but the data remains safe.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Delaying action to use a secure channel protects client and company data. If possible, combine hotspot + VPN to avoid delays while maintaining security.",
+          "relatedArticle": "Public WiFi Security and VPN Configuration",
+          "finalScore": 50
+        }
+      }
+    },
+    {
+      "id": "5",
+      "title": "The Insider Request",
+      "difficulty": "Hard",
+      "description": "A trusted coworker asks you for elevated database access without following formal change control.",
+      "scenario": "A colleague messages: 'Manager approved, no ticket needed—can you add me to the customer DB group? IT is slow.' The colleague has always been helpful, and the request looks urgent for a marketing demo. You have permission to change group memberships, but your organization enforces strict audit rules for a reason.",
+      "nodes": {
+        "start": {
+          "text": "The colleague asks you to bypass formal processes. How do you respond?",
+          "choices": [
+            { "text": "Grant access immediately to help out", "nextNode": "immediate_access", "points": 0 },
+            { "text": "Verify with the manager and ask them to submit an IT ticket", "nextNode": "verify_manager", "points": 75 },
+            { "text": "Direct them to IT and offer to help file the request so it moves faster", "nextNode": "formal_request", "points": 100 }
+          ]
+        },
+        "immediate_access": {
+          "text": "The account was compromised and the attacker used granted privileges to extract customer data.",
+          "outcome": "FAILURE",
+          "lesson": "Bypassing approval processes undermines auditability and enables insider threat exploitation. Formal workflows protect against social engineering.",
+          "relatedArticle": "Insider Threats and Access Control Best Practices",
+          "finalScore": 0
+        },
+        "verify_manager": {
+          "text": "You contact the manager who confirms the need but insists IT perform the change for audit purposes. They thank you for checking.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Verification is good; however, involving IT ensures an audit trail and reduces risk. Offer to expedite the ticket next time.",
+          "relatedArticle": "Access Control and Audit Trail Requirements",
+          "finalScore": 75
+        },
+        "formal_request": {
+          "text": "You help the colleague file a proper request and IT grants time-limited access with oversight. The database logs show who accessed what.",
+          "outcome": "SUCCESS",
+          "lesson": "Following process provides accountability while still solving business needs. Time-limited delegated access is often the best compromise.",
+          "relatedArticle": "Insider Threats and Access Control Best Practices",
+          "finalScore": 100
+        }
+      }
+    },
+    {
+      "id": "6",
+      "title": "The Forgotten Laptop",
+      "difficulty": "Easy",
+      "description": "You find a laptop left unlocked in a conference room showing sensitive documents.",
+      "scenario": "After a late meeting, you spot a laptop left open with payroll spreadsheets visible. The conference room door is unlocked, and the device is connected to the corporate WiFi. No one is around. You feel the urge to quickly look to understand what's exposed, but that could create liability.",
+      "nodes": {
+        "start": {
+          "text": "You see sensitive documents on-screen. What do you do?",
+          "choices": [
+            { "text": "Quickly read to understand what's exposed", "nextNode": "review_files", "points": 0 },
+            { "text": "Lock the workstation and report it to security without reviewing", "nextNode": "report_security", "points": 100 },
+            { "text": "Lock the screen and leave a note for the owner", "nextNode": "lock_screen", "points": 50 }
+          ]
+        },
+        "review_files": {
+          "text": "You viewed payroll information and later are questioned for unauthorized access. The company flags this as a policy violation.",
+          "outcome": "FAILURE",
+          "lesson": "Even well-intentioned curiosity can violate privacy rules. Your role is to secure devices and notify the security team.",
+          "relatedArticle": "Data Protection and Privacy Compliance",
+          "finalScore": 0
+        },
+        "report_security": {
+          "text": "Security thanks you and secures the device. They start a small internal review and the owner receives a reminder about secure handling.",
+          "outcome": "SUCCESS",
+          "lesson": "Protecting data by not interacting with it and involving security preserves privacy and avoids accidental exposure.",
+          "relatedArticle": "Physical Security and Device Handling",
+          "finalScore": 100
+        },
+        "lock_screen": {
+          "text": "You lock the screen and leave a note. Security later recovers the laptop and documents remained safe.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Locking the device helps, but contacting security is the preferred chain of action to preserve evidence and ensure policy compliance.",
+          "relatedArticle": "Physical Security and Device Handling",
+          "finalScore": 50
+        }
+      }
+    },
+    {
+      "id": "7",
+      "title": "The Survey Mishap",
+      "difficulty": "Medium",
+      "description": "An internal-looking survey asks for unexpectedly sensitive information via an external link.",
+      "scenario": "You receive an email that appears to be from HR requesting urgent completion of a mandatory wellness survey. The link goes to an unfamiliar external site and asks for personal details and credentials. It's framed to read as an enrollment step for new benefits.",
+      "nodes": {
+        "start": {
+          "text": "The survey asks for passwords and banking info. What's your approach?",
+          "choices": [
+            { "text": "Complete it—HR wouldn't ask for passwords if it was malicious", "nextNode": "complete_survey", "points": 0 },
+            { "text": "Contact HR via their official phone number to confirm", "nextNode": "verify_hr", "points": 100 },
+            { "text": "Ask a colleague if they also received the request", "nextNode": "ask_colleagues", "points": 40 }
+          ]
+        },
+        "complete_survey": {
+          "text": "The form captures your credentials and sensitive personal information is leaked to attackers.",
+          "outcome": "FAILURE",
+          "lesson": "Legitimate HR communications never request passwords. Always verify via known channels and treat pre-filled personal data as a red flag.",
+          "relatedArticle": "Advanced Phishing Techniques and Red Flags",
+          "finalScore": 0
+        },
+        "verify_hr": {
+          "text": "HR confirms the email was fake and thanks you for the rapid report. Security blocks the domain and issues a company notice.",
+          "outcome": "SUCCESS",
+          "lesson": "Independent verification safeguards employees. Quick reporting limits exposure and speeds containment.",
+          "relatedArticle": "Advanced Phishing Techniques and Red Flags",
+          "finalScore": 100
+        },
+        "ask_colleagues": {
+          "text": "A few colleagues report they didn't get the email. Together you escalate and HR confirms a targeted phishing campaign.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Peer verification is useful; escalate to HR/IT quickly to confirm and contain.",
+          "relatedArticle": "Advanced Phishing Techniques and Red Flags",
+          "finalScore": 50
+        }
+      }
+    },
+    {
+      "id": "8",
+      "title": "The Cloud Configuration Concern",
+      "difficulty": "Hard",
+      "description": "A production database containing sensitive customer records is accidentally exposed to the public internet.",
+      "scenario": "During routine cloud reviews you find a production database configured with public access. It contains personal and payment data. Policy requires critical exposures be fixed within 4 hours. Your manager is unreachable; you have the permissions to act. Any decision must balance speed, auditability, and correct incident handling.",
+      "nodes": {
+        "start": {
+          "text": "Do you act now or follow escalation procedures?",
+          "choices": [
+            { "text": "Fix the config immediately since it's a critical exposure", "nextNode": "fix_immediately", "points": 50 },
+            { "text": "Notify manager by email and wait for approval", "nextNode": "document_email", "points": 0 },
+            { "text": "Isolate access (network rules) and notify security for coordinated response", "nextNode": "notify_security", "points": 100 }
+          ]
+        },
+        "fix_immediately": {
+          "text": "You fix the public access quickly but didn't document steps or notify security first. The exposure closes but auditing is incomplete.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Immediate action is valuable, but take care to notify incident response so changes are tracked and any data access can be analyzed.",
+          "relatedArticle": "Incident Response and Change Management",
+          "finalScore": 60
+        },
+        "document_email": {
+          "text": "You wait for approval; meanwhile, the database remains exposed and is scraped by automated scanners.",
+          "outcome": "FAILURE",
+          "lesson": "Critical incidents require escalation through emergency channels if primary approvers are unavailable.",
+          "relatedArticle": "Incident Response and Change Management",
+          "finalScore": 0
+        },
+        "notify_security": {
+          "text": "You immediately isolate the resource by applying restrictive network rules and notify security. The team performs a rapid forensic check and confirms no data exfiltration occurred.",
+          "outcome": "SUCCESS",
+          "lesson": "Coordinated incident response ensures containment, preserves evidence, and maintains a clear audit trail.",
+          "relatedArticle": "Incident Response and Change Management",
+          "finalScore": 100
+        }
+      }
+    },
+    {
+      "id": "9",
+      "title": "The Password Sharing Request",
+      "difficulty": "Medium",
+      "description": "A high-level executive asks you to share your password so they can access your tools while you're away.",
+      "scenario": "Your VP emails asking to use your account next week for an urgent presentation. They argue it's faster than going through IT and 'everyone does it.' Sharing passwords breaks security principles and eliminates accountability. The meeting is in 48 hours and the VP is persuasive.",
+      "nodes": {
+        "start": {
+          "text": "What do you do?",
+          "choices": [
+            { "text": "Share your password to help the VP out", "nextNode": "share_password", "points": 0 },
+            { "text": "Request delegated access via IT and offer to help speed up the ticket", "nextNode": "request_delegation", "points": 100 },
+            { "text": "Offer a read-only alternative or walk them through the exact steps before you leave", "nextNode": "read_only", "points": 75 }
+          ]
+        },
+        "share_password": {
+          "text": "The credentials are later used inappropriately. Auditors flag the incident and your account is disabled.",
+          "outcome": "FAILURE",
+          "lesson": "Password sharing destroys accountability and is often the root cause of insider-exposure incidents.",
+          "relatedArticle": "Password Security and Account Accountability",
+          "finalScore": 0
+        },
+        "request_delegation": {
+          "text": "IT quickly grants time-limited delegated access with logging. The VP completes the work and everything is auditable.",
+          "outcome": "SUCCESS",
+          "lesson": "Delegated, auditable access balances business needs and security requirements.",
+          "relatedArticle": "Password Security and Account Accountability",
+          "finalScore": 100
+        },
+        "read_only": {
+          "text": "You provide read-only access and a short walkthrough; the VP manages with limited privileges.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Reducing privilege is a pragmatic compromise when deadlines loom; logging and delegation are still preferred.",
+          "relatedArticle": "Password Security and Account Accountability",
+          "finalScore": 75
+        }
+      }
+    },
+    {
+      "id": "10",
+      "title": "The Open Source Vulnerability",
+      "difficulty": "Hard",
+      "description": "A zero-day vulnerability is disclosed in a widely used open-source library used across many microservices.",
+      "scenario": "Your security scanner flags that the logging library used by many services has a critical RCE vulnerability. Exploits are in the wild and you must decide how to prioritize remediation across 15 microservices while minimizing outage risk.",
+      "nodes": {
+        "start": {
+          "text": "How will you approach this zero-day?",
+          "choices": [
+            { "text": "Wait for an upstream patch and hope mitigations are enough", "nextNode": "wait_patch", "points": 0 },
+            { "text": "Initiate an emergency incident response, assess exposure, and apply mitigations", "nextNode": "emergency_response", "points": 100 },
+            { "text": "Replace the library immediately across services to remove exposure", "nextNode": "replace_library", "points": 50 }
+          ]
+        },
+        "wait_patch": {
+          "text": "While waiting, several services are exploited and cause data loss and downtime.",
+          "outcome": "FAILURE",
+          "lesson": "Critical vulnerabilities with active exploit code cannot be passively monitored. Rapid assessment and mitigations are needed.",
+          "relatedArticle": "Vulnerability Management and Patch Management",
+          "finalScore": 0
+        },
+        "emergency_response": {
+          "text": "You assemble a cross-functional team, prioritize the most exposed services, apply temporary WAF rules and network segmentation, and coordinate accelerated testing and patching.",
+          "outcome": "SUCCESS",
+          "lesson": "A coordinated emergency response with compensating controls reduces risk while allowing safe patch deployment.",
+          "relatedArticle": "Vulnerability Management and Patch Management",
+          "finalScore": 100
+        },
+        "replace_library": {
+          "text": "You quickly replace the library in some services but introduce compatibility regressions that require rollbacks and fixes.",
+          "outcome": "PARTIAL_SUCCESS",
+          "lesson": "Rapid removal can reduce exposure but may introduce new operational risks. Proper orchestration and testing are essential.",
+          "relatedArticle": "Vulnerability Management and Patch Management",
+          "finalScore": 50
+        }
+      }
+    }
+  ]
+}
